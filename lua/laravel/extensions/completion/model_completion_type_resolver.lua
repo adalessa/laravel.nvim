@@ -119,15 +119,9 @@ local function get_param_position(method_node, before)
   return param_pos
 end
 
+---@param node TSNode
 ---@return {model: string, method: string, param_position: integer}|nil
-local function resolve_by_ts(bufnr, before)
-  local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "php")
-  if not ok or not parser then
-    return nil
-  end
-  parser:parse()
-  local node = vim.treesitter.get_node()
-
+local function resolve_by_ts(bufnr, before, node)
   while node do
     if node:type() == "scoped_call_expression" then
       local param_pos = nil
@@ -280,14 +274,26 @@ local function resolve_by_text(bufnr, before, cursor_line)
   return nil
 end
 
+---@param bufnr integer
+---@param cursor_before_line string
+---@param cursor [integer, integer]|nil Zero-based { row, col } cursor position
 ---@return {model: string, method: string, param_position: integer}|nil
-function M.resolve_model_at_cursor(bufnr, cursor_before_line)
+function M.resolve_model_at_cursor(bufnr, cursor_before_line, cursor)
   local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "php")
   if not ok or not parser then
     return nil
   end
-  parser:parse()
-  local node = vim.treesitter.get_node()
+
+  local trees = parser:parse()
+  local node
+  if cursor then
+    local root = trees and trees[1] and trees[1]:root()
+    if root then
+      node = root:named_descendant_for_range(cursor[1], cursor[2], cursor[1], cursor[2])
+    end
+  else
+    node = vim.treesitter.get_node()
+  end
 
   if not node then
     return nil
@@ -296,17 +302,21 @@ function M.resolve_model_at_cursor(bufnr, cursor_before_line)
   if node:type() == "ERROR" then
     -- Try to get current cursor line if available (for resolve_by_text model rescue)
     local cur_line = nil
-    local ok, row = pcall(function()
-      local pos = vim.api.nvim_win_get_cursor(0)
-      return pos[1]
-    end)
-    if ok and type(row) == "number" then
-      cur_line = row
+    if cursor then
+      cur_line = cursor[1] + 1
+    else
+      local ok_row, row = pcall(function()
+        local pos = vim.api.nvim_win_get_cursor(0)
+        return pos[1]
+      end)
+      if ok_row and type(row) == "number" then
+        cur_line = row
+      end
     end
     return resolve_by_text(bufnr, cursor_before_line, cur_line)
   end
 
-  return resolve_by_ts(bufnr, cursor_before_line)
+  return resolve_by_ts(bufnr, cursor_before_line, node)
 end
 
 return M

@@ -31,7 +31,9 @@ Run everything from the repository root inside `nix develop`.
 | `make deps` | Clone test plugins for non-Nix setups | first run |
 
 The runner honors `NVIM` (for example `NVIM=/path/to/nvim make test`) and
-`LARAVEL_TEST_DEPS`. `make deps` cannot build PHP/JSON tree-sitter parsers; use
+`LARAVEL_TEST_DEPS`. Directory runs pass `NVIM` to their child spec workers
+too, so the workers keep the same runtime (including tree-sitter parsers) as the
+outer run. `make deps` cannot build PHP/JSON tree-sitter parsers; use
 `nix develop` for parser-dependent specs, which currently live in
 `tests/unit/completion`.
 
@@ -173,10 +175,12 @@ globals.
   `nix develop`; for non-Nix setups run `make deps` and export
   `LARAVEL_TEST_DEPS`.
 - Parser errors in completion tests — the devShell exports
-  `LARAVEL_TS_PARSERS`; run through `nix develop`.
+  `LARAVEL_TS_PARSERS`; run through `nix develop`. Directory runs reuse `$NVIM`
+  for their workers, so outside the devShell set `NVIM` to a Neovim whose
+  runtime provides the PHP parser.
 - A file-scoped run behaves differently from a directory run — the runner uses
   `require('plenary.busted').run(<absolute path>)` under
-  `tests/minimal_init.lua`; keep new runner code on that path.
+  `tests/minimal_init.lua` for both paths; keep new runner code on that path.
 - CI is red but local `make test` is green — check the failing job command,
   then run the same command locally inside `nix develop`.
 - Reproducing the 0.10 compatibility job — the flake parsers target the

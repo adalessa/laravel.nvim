@@ -101,8 +101,10 @@ M.check = function()
 
   report_start("Composer")
 
-  if not app("env"):getExecutable("composer") then
-    report_error("Composer executable not found can't check dependencies")
+  local composer, composer_err = app("env"):getExecutable("composer")
+  if composer_err or not composer then
+    local detail = composer_err and composer_err:toString() or "composer is not installed"
+    report_error("Composer executable not found can't check dependencies: " .. detail)
   else
     report_ok("Composer executable found")
   end

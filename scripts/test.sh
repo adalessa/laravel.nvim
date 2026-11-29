@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 NVIM="${NVIM:-nvim}"
+export NVIM
 
 suites=()
 explicit=()
@@ -136,5 +137,5 @@ for suite in "${suites[@]}"; do
   dir="tests/$suite"
   [ -d "$dir" ] || continue
   "$NVIM" --headless --noplugin -u tests/minimal_init.lua \
-    -c "PlenaryBustedDirectory $dir { minimal_init = 'tests/minimal_init.lua' }"
+    -c "PlenaryBustedDirectory $dir { minimal_init = 'tests/minimal_init.lua', nvim_cmd = vim.env.NVIM or 'nvim' }"
 done

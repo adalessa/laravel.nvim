@@ -183,4 +183,32 @@ describe("model completion identification", function()
       assert.equals(0, result.param_position)
     end)
   end)
+
+  a.it("resolves against the requested buffer and cursor", function()
+    local target = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_lines(target, 0, -1, false, { "<?php", "User::where('email');" })
+
+    local other = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_lines(other, 0, -1, false, { "<?php", "Invoice::where('total');" })
+    vim.api.nvim_set_current_buf(other)
+    vim.api.nvim_win_set_cursor(0, { 2, 10 })
+
+    local result = resolver.resolve_model_at_cursor(target, "User::where('", { 1, 12 })
+
+    vim.api.nvim_buf_delete(other, { force = true })
+    vim.api.nvim_buf_delete(target, { force = true })
+
+    assert.equals("User", result.model)
+    assert.equals("where", result.method)
+    assert.equals(0, result.param_position)
+  end)
+
+  a.it("resolves a chained call from the request cursor", function()
+    with_buffer({ "<?php", "User::query()->where('" }, { 2, 22 }, function(bufnr)
+      local result = resolver.resolve_model_at_cursor(bufnr, "User::query()->where('", { 1, 21 })
+      assert.equals("User", result.model)
+      assert.equals("where", result.method)
+      assert.equals(0, result.param_position)
+    end)
+  end)
 end)

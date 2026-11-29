@@ -84,6 +84,7 @@ return {
       "tests/unit/completion/blink_source_spec.lua",
       "tests/unit/completion/provider_spec.lua",
       "tests/component/completion/inertia_provider_spec.lua",
+      "tests/component/completion/adapter_integration_spec.lua",
     },
   },
   { name = "model-info", status = "pending", specs = {} },
@@ -102,6 +103,13 @@ return {
     specs = { "tests/unit/extensions/artisan_hub/hub_command_spec.lua" },
   },
   { name = "pickers", status = "pending", specs = {} },
-  { name = "health", status = "covered", specs = { "tests/unit/core/health_spec.lua" } },
+  {
+    name = "health",
+    status = "covered",
+    specs = {
+      "tests/unit/core/health_spec.lua",
+      "tests/unit/core/health_report_spec.lua",
+    },
+  },
   { name = "e2e", status = "pending", specs = {} },
 }

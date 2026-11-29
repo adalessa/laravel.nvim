@@ -5,6 +5,7 @@ local app = require("laravel.core.app")
 ---@field filetype string
 ---@field line string Full text of the current line
 ---@field before string Text before the cursor
+---@field cursor [integer, integer]|nil Zero-based { row, col } cursor position
 
 ---@class laravel.extensions.completion.Provider
 ---@field name string
@@ -55,11 +56,22 @@ end
 function completion.from_cmp(params)
   local ctx = params.context
 
+  local cursor = nil
+  if ctx.cursor then
+    local row = ctx.cursor.row or ctx.cursor[1]
+    local col = ctx.cursor.col or ctx.cursor[2]
+    if row and col then
+      -- nvim-cmp positions are one-based; the context is zero-based.
+      cursor = { row - 1, col - 1 }
+    end
+  end
+
   return {
     bufnr = ctx.bufnr,
     filetype = ctx.filetype,
     line = ctx.cursor_line,
     before = ctx.cursor_before_line,
+    cursor = cursor,
   }
 end
 
@@ -72,6 +84,7 @@ function completion.from_blink(ctx)
     filetype = vim.bo[ctx.bufnr].filetype,
     line = ctx.line,
     before = ctx.line:sub(1, ctx.cursor[2]),
+    cursor = ctx.cursor,
   }
 end
 

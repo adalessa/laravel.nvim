@@ -11,7 +11,7 @@ local model_completion = {
 
 ---@async
 function model_completion.complete(ctx, deps)
-  local result = model_resolver.resolve_model_at_cursor(ctx.bufnr, ctx.before)
+  local result = model_resolver.resolve_model_at_cursor(ctx.bufnr, ctx.before, ctx.cursor)
 
   local supported_methods = {
     "where",

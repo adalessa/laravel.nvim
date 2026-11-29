@@ -1,5 +1,12 @@
 local nio = require("nio")
 
+---@param err any
+local function report_error(err)
+  pcall(function()
+    require("laravel.utils.notify").warn("Laravel completion: " .. tostring(err))
+  end)
+end
+
 ---@class laravel.extensions.completion.blink_source
 ---@field completion laravel.extensions.completion
 local source = {}
@@ -42,13 +49,20 @@ function source:get_completions(ctx, callback)
   local cancelled = false
 
   nio.run(function()
-    local ok, items = pcall(self.completion.resolve, completion_ctx)
+    local ok, items, err = pcall(self.completion.resolve, completion_ctx)
+    if not ok then
+      err = items
+      items = {}
+    end
+    if err then
+      report_error(err)
+    end
     if cancelled then
       return
     end
 
     callback({
-      items = ok and items or {},
+      items = items or {},
       is_incomplete_backward = false,
       is_incomplete_forward = false,
     })

@@ -221,7 +221,22 @@ describe("completion dispatcher", function()
       filetype = "php",
       line = "return view('welcome')",
       before = "return view('we",
+      cursor = { 1, 15 },
     }, ctx)
+  end)
+
+  it("converts the nvim-cmp cursor to a zero-based position", function()
+    local ctx = dispatcher.from_cmp({
+      context = {
+        bufnr = 1,
+        filetype = "php",
+        cursor = { row = 3, col = 4 },
+        cursor_line = "return view('welcome')",
+        cursor_before_line = "return view('we",
+      },
+    })
+
+    assert.same({ 2, 3 }, ctx.cursor)
   end)
 
   it("merges and deduplicates the trigger characters of every provider", function()

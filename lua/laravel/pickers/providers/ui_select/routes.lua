@@ -1,34 +1,23 @@
-local actions = require("laravel.pickers.ui_select.actions")
-local Class = require("laravel.utils.class")
-local nio = require("nio")
-local notify = require("laravel.utils.notify")
+local actions = require("laravel.pickers.common.actions")
 
----@class laravel.pickers.ui_select.pickers.routes
----@field routes_loader laravel.loaders.routes_loader
-local routes_picker = Class({
-  routes_loader = "laravel.loaders.routes_loader",
-})
+local routes_picker = {}
 
-function routes_picker:run()
-  nio.run(function()
-    local routes, err = self.routes_loader:load()
-    if err then
-      return notify.error("Error loading routes: " .. err:toString())
+function routes_picker.run(opts, items)
+  vim.ui.select(
+    items,
+    vim.tbl_extend("force", {
+      prompt = "Laravel Routes",
+      format_item = function(route)
+        return route.name or route.uri
+      end,
+      kind = "routes",
+    }, opts or {}),
+    function(route)
+      if route ~= nil then
+        actions.open_route(route)
+      end
     end
-    vim.schedule(function()
-      vim.ui.select(routes, {
-        prompt = "Laravel Routes",
-        format_item = function(route)
-          return route.name
-        end,
-        kind = "route",
-      }, function(route)
-        if route ~= nil then
-          actions.open_route(route)
-        end
-      end)
-    end)
-  end)
+  )
 end
 
 return routes_picker

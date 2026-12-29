@@ -2,20 +2,21 @@
 local ui_select_provider = { name = "laravel.providers.ui_select_provider" }
 
 function ui_select_provider.register(app)
-  app:singletonIf("pickers.us.select", function()
+  app:singletonIf("pickers.ui.select", function()
     return {
       check = function()
         return true
       end,
       pickers = {
-        artisan = "laravel.pickers.ui_select.pickers.artisan",
-        composer = "laravel.pickers.ui_select.pickers.composer",
-        routes = "laravel.pickers.ui_select.pickers.routes",
-        make = "laravel.pickers.ui_select.pickers.make",
-        related = "laravel.pickers.ui_select.pickers.related",
-        resources = "laravel.pickers.ui_select.pickers.resources",
-        commands = "laravel.pickers.ui_select.pickers.commands",
-        history = "laravel.pickers.ui_select.pickers.history",
+        laravel = "laravel.pickers.providers.ui_select.laravel",
+        artisan = "laravel.pickers.providers.ui_select.artisan",
+        composer = "laravel.pickers.providers.ui_select.composer",
+        routes = "laravel.pickers.providers.ui_select.routes",
+        make = "laravel.pickers.providers.ui_select.make",
+        related = "laravel.pickers.providers.ui_select.related",
+        resources = "laravel.pickers.providers.ui_select.resources",
+        commands = "laravel.pickers.providers.ui_select.commands",
+        history = "laravel.pickers.providers.ui_select.history",
       },
     }
   end)

@@ -71,9 +71,6 @@ function views_diagnostic:handle(bufnr)
       :map(
         ---@param view laravel.dto.artisan_views
         function(view)
-          if view.isLivewire then
-            return "livewire." .. view.key
-          end
           return view.key
         end
       )

@@ -108,7 +108,7 @@
 ---@field opts table<string, any>
 
 ---@class laravel.dto.artisan_views
----@field key string
+---@field key string name accepted by `view()`, also for Livewire components
 ---@field path string
 ---@field isVendor boolean
 ---@field isLivewire boolean

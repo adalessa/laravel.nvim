@@ -33,7 +33,7 @@ $livewire = new class {
                     return $view;
                 }
 
-                if (!$this->componentExists($key = $this->key($view))) {
+                if (!$this->componentExists($this->key($view))) {
                     return $view;
                 }
 
@@ -41,10 +41,9 @@ $livewire = new class {
                     return null;
                 }
 
-                return array_merge($view, [
-                    "key" => $key,
-                    "isLivewire" => true,
-                ]);
+                // Keep the view name as key. The component name drops its
+                // location, so it can match the name of an unrelated view.
+                return array_merge($view, ["isLivewire" => true]);
             })
             ->whereNotNull()
             ->unique('key')

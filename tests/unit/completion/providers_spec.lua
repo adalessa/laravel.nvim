@@ -59,6 +59,27 @@ describe("completion providers", function()
       }, items)
     end)
 
+    it("inserts the view name of Livewire views", function()
+      local items = views.complete({}, {
+        views_loader = {
+          load = function()
+            return {
+              { key = "livewire.mobile.index", path = "livewire/mobile/index.blade.php", isLivewire = true },
+              { key = "mobile.index", path = "mobile/index.blade.php", isLivewire = false },
+            }
+          end,
+        },
+        templates = templates(),
+      })
+
+      assert.same(
+        { "livewire.mobile.index", "mobile.index" },
+        vim.tbl_map(function(item)
+          return item.insertText
+        end, items)
+      )
+    end)
+
     it("declares the services it needs and reports loader errors", function()
       assert.same("laravel.loaders.views_loader", views.dependencies.views_loader)
       assert.same("laravel.utils.templates", views.dependencies.templates)

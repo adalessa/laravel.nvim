@@ -92,7 +92,10 @@ return {
   {
     name = "diagnostics",
     status = "covered",
-    specs = { "tests/unit/extensions/diagnostic/views_spec.lua" },
+    specs = {
+      "tests/unit/extensions/diagnostic/views_spec.lua",
+      "tests/integration/php-templates/views_spec.lua",
+    },
   },
   { name = "composer-info", status = "pending", specs = {} },
   { name = "tinker", status = "pending", specs = {} },

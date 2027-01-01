@@ -6,7 +6,7 @@ function composer_picker.run(opts, commands)
   vim.ui.select(
     commands,
     vim.tbl_extend("force", {
-      prompt_title = "Composer commands",
+      prompt = "Composer commands",
       format_item = function(command)
         return command.name
       end,

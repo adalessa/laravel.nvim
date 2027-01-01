@@ -102,7 +102,11 @@ return {
     status = "covered",
     specs = { "tests/unit/extensions/artisan_hub/hub_command_spec.lua" },
   },
-  { name = "pickers", status = "pending", specs = {} },
+  {
+    name = "pickers",
+    status = "covered",
+    specs = { "tests/unit/pickers/ui_select_spec.lua" },
+  },
   {
     name = "health",
     status = "covered",

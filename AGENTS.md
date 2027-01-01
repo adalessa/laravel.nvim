@@ -90,7 +90,7 @@ The manifest is the source of truth. Areas currently pending:
 
 `bootstrap`, `container-factory`, `options-env`, `events`, `core-services`,
 `commands`, `extensions-completion`, `model-info`, `route-info`, `diagnostics`,
-`composer-info`, `tinker`, `command-center`, `artisan-hub`, `pickers`, `health`,
+`composer-info`, `tinker`, `command-center`, `artisan-hub`, `health`,
 `e2e`.
 
 When an area gets its first spec, change its status to `covered` and list every

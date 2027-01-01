@@ -362,7 +362,7 @@ Every picker accepts the same `Laravel.pickers.<name>()` call style. The set of 
 | `commands` | ✓ | ✓ | ✓ | ✓ |
 | `composer` | ✓ | ✓ | ✓ | ✓ |
 | `history` | ✓ | ✓ | ✓ | ✓ |
-| `laravel` (master) | ✓ | — | ✓ | — |
+| `laravel` (master) | ✓ | — | ✓ | ✓ |
 
 | Picker | `Laravel.pickers.<name>()` | What it shows |
 | --- | --- | --- |

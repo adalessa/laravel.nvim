@@ -4,7 +4,7 @@ function commands_picker.run(opts, commands)
   vim.ui.select(
     commands,
     vim.tbl_extend("force", {
-      prompt_title = "User Commands",
+      prompt = "User Commands",
       format_item = function(command)
         return command.display
       end,

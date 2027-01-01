@@ -345,7 +345,7 @@ available depends on the configured provider.
   commands                     Laravel.pickers.commands()    Your user_commands
   history                      Laravel.pickers.history()     Previously run commands
   laravel (master; telescope,  Laravel.pickers.laravel()     All built-in signatures
-            snacks only)                                     (master picker)
+            snacks, ui.select)                               (master picker)
 
 `Laravel.pickers.list()` returns the available picker names for the current
 provider.

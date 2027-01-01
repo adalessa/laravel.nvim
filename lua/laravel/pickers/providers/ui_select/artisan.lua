@@ -6,7 +6,7 @@ function artisan_picker.run(opts, commands)
   vim.ui.select(
     commands,
     vim.tbl_extend("force", {
-      prompt_title = "Artisan commands",
+      prompt = "Artisan commands",
       format_item = function(command)
         return command.name
       end,

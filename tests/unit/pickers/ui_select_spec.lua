@@ -31,6 +31,7 @@ describe("ui.select picker provider", function()
       vim.ui.select = function(items, opts, callback)
         called = true
         assert.equals(item, items[1])
+        assert.is_string(opts.prompt, name .. " prompt")
         assert.is_string(opts.format_item(item))
         callback(nil)
       end

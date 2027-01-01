@@ -20,19 +20,35 @@ function laravel_nvim_parameter_default(\ReflectionParameter $param): string
 }
 
 /**
- * Build the PHPDoc parameter declaration for a reflected method parameter.
+ * Render a reflected type as a PHPDoc type, with fully qualified class names so
+ * it resolves from inside the namespace of any model.
  */
-function laravel_nvim_builder_parameter(\ReflectionParameter $param): string
+function laravel_nvim_reflected_type(?\ReflectionType $type): string
 {
-    $types = match ($param->getType()) {
-        null => [],
-        default => method_exists($param->getType(), 'getTypes') ? $param->getType()->getTypes() : [$param->getType()],
-    };
+    $keywords = [
+        'array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'mixed', 'never', 'null',
+        'object', 'parent', 'self', 'static', 'string', 'true', 'void',
+    ];
 
-    $type = implode('|', array_map(fn($type) => $type->getName(), array_filter($types)));
+    return preg_replace_callback(
+        '/[^?|&()]+/',
+        fn($match) => in_array(strtolower($match[0]), $keywords) ? $match[0] : '\\' . ltrim($match[0], '\\'),
+        (string) $type
+    );
+}
+
+/**
+ * Build the PHPDoc parameter declaration for a reflected method parameter. A
+ * docblock type, when given, replaces the usually less specific native type.
+ */
+function laravel_nvim_builder_parameter(\ReflectionParameter $param, ?string $docblockType = null): string
+{
+    $type = $docblockType ?? laravel_nvim_reflected_type($param->getType());
 
     $default = $param->isDefaultValueAvailable() ? ' = ' . laravel_nvim_parameter_default($param) : '';
-    $declaration = ($param->isVariadic() ? '...' : '') . '$' . $param->getName();
+    $declaration = ($param->isPassedByReference() ? '&' : '')
+        . ($param->isVariadic() ? '...' : '')
+        . '$' . $param->getName();
 
     return trim($type . ' ' . $declaration . $default);
 }
@@ -99,9 +115,56 @@ function laravel_nvim_builder_return_type(\ReflectionMethod $method): ?string
     $return = $method->getReturnType();
 
     if ($return !== null) {
-        return $return->getName();
+        return laravel_nvim_reflected_type($return);
     }
 
     return laravel_nvim_docblock_return_type((string) $method->getDocComment());
+}
+
+/**
+ * Map parameter names to the types of their docblock @param tags. Malformed and
+ * untyped tags are skipped.
+ */
+function laravel_nvim_docblock_param_types(array $tags): array
+{
+    $types = [];
+
+    foreach ($tags as $tag) {
+        if (!method_exists($tag, 'getVariableName') || !method_exists($tag, 'getType')) {
+            continue;
+        }
+
+        $type = (string) $tag->getType();
+
+        if ($type !== '') {
+            $types[$tag->getVariableName()] = $type;
+        }
+    }
+
+    return $types;
+}
+
+/**
+ * Resolve the parameters and return type of a method. Parameters always come
+ * from reflection, because docblock tags carry no default values and can be
+ * missing. The phpDocumentor factory, when available, only refines the types.
+ */
+function laravel_nvim_method_signature(\ReflectionMethod $method, $factory): array
+{
+    $types = [];
+    $return = null;
+
+    if ($factory !== null && $method->getDocComment() !== false) {
+        $docblock = $factory->create($method->getDocComment());
+        $types = laravel_nvim_docblock_param_types($docblock->getTagsByName('param'));
+        $return = laravel_nvim_docblock_tag_return($docblock->getTagsByName('return'));
+    }
+
+    $params = array_map(
+        fn(\ReflectionParameter $param) => laravel_nvim_builder_parameter($param, $types[$param->getName()] ?? null),
+        $method->getParameters()
+    );
+
+    return [$params, $return ?? laravel_nvim_builder_return_type($method)];
 }
 ]]

@@ -6,6 +6,7 @@ describe("models template", function()
     assert.truthy(template:find("function laravel_nvim_builder_parameter", 1, true))
     assert.truthy(template:find("function laravel_nvim_builder_return_type", 1, true))
     assert.truthy(template:find("function laravel_nvim_docblock_tag_return", 1, true))
+    assert.truthy(template:find("return laravel_nvim_method_signature($method, $this->factory)", 1, true))
   end)
 
   it("is valid php", function()

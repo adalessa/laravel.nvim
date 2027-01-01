@@ -14,23 +14,7 @@ $docblocks = new class($factory) {
 
     public function forMethod($method)
     {
-        if ($this->factory !== null) {
-            $docblock = $this->factory->create($method->getDocComment());
-            $params = collect($docblock->getTagsByName("param"))->map(fn($p) => (string) $p)->all();
-            $returns = $docblock->getTagsByName("return");
-            $return = laravel_nvim_docblock_tag_return($returns);
-
-            return [$params, $return];
-        }
-
-
-        $params = collect($method->getParameters())
-            ->map(fn(\ReflectionParameter $param) => laravel_nvim_builder_parameter($param))
-            ->all();
-
-        $return = laravel_nvim_builder_return_type($method);
-
-        return [$params, $return];
+        return laravel_nvim_method_signature($method, $this->factory);
     }
 };
 

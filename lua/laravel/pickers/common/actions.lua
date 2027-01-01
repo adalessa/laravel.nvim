@@ -193,9 +193,9 @@ function M.open_resource(resource)
   vim.ui.select(lines, {
     prompt = "Resources",
     kind = "resources",
-  }, function(resource)
-    if resource ~= nil then
-      vim.cmd("edit " .. resource.path .. "/" .. resource.name)
+  }, function(file)
+    if file ~= nil then
+      vim.cmd("edit " .. vim.fn.fnameescape(resource.path .. "/" .. file))
     end
   end)
 end

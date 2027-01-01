@@ -108,7 +108,10 @@ return {
   {
     name = "pickers",
     status = "covered",
-    specs = { "tests/unit/pickers/ui_select_spec.lua" },
+    specs = {
+      "tests/integration/pickers/open_resource_spec.lua",
+      "tests/unit/pickers/ui_select_spec.lua",
+    },
   },
   {
     name = "health",

@@ -104,6 +104,35 @@ echo json_encode($result, JSON_THROW_ON_ERROR);
     }, result)
   end)
 
+  it("renders reflected types with qualified class names", function()
+    local result = run_php([==[
+class TypeFixture
+{
+    public function types(?int $a, ?DateTime $b, DateTime|string|null $c, Countable&Traversable $d, array &$e) {}
+
+    public function union(): DateTime|false {}
+}
+
+$reflection = new ReflectionClass(TypeFixture::class);
+
+echo json_encode([
+    'params' => array_map('laravel_nvim_builder_parameter', $reflection->getMethod('types')->getParameters()),
+    'return' => laravel_nvim_builder_return_type($reflection->getMethod('union')),
+], JSON_THROW_ON_ERROR);
+]==])
+
+    assert.same({
+      params = {
+        "?int $a",
+        "?\\DateTime $b",
+        "\\DateTime|string|null $c",
+        "\\Countable&\\Traversable $d",
+        "array &$e",
+      },
+      ["return"] = "\\DateTime|false",
+    }, result)
+  end)
+
   it("reads the type from a docblock @return tag", function()
     local result = run_php([==[
 class TagWithTypeStub
@@ -132,5 +161,120 @@ echo json_encode([
 ]==])
 
     assert.same({ present = "$this", missing = vim.NIL, typed = "bool" }, result)
+  end)
+
+  describe("with phpDocumentor", function()
+    -- Mirrors the phpDocumentor API used by the template: the real factory
+    -- rejects empty docblocks, and malformed tags have no type or variable name.
+    local stubs = [==[
+class ParamTagStub
+{
+    public function __construct(private string $name, private ?string $type) {}
+
+    public function getVariableName(): string { return $this->name; }
+
+    public function getType() { return $this->type; }
+
+    public function __toString(): string { return trim($this->type . ' $' . $this->name); }
+}
+
+class InvalidTagStub
+{
+    public function __toString(): string { return 'not a valid param'; }
+}
+
+class FactoryStub
+{
+    public function __construct(private array $tags) {}
+
+    public function create($comment)
+    {
+        if (!is_string($comment) || $comment === '') {
+            throw new InvalidArgumentException('Expected a non-empty docblock');
+        }
+
+        return new class($this->tags) {
+            public function __construct(private array $tags) {}
+
+            public function getTagsByName(string $name): array { return $this->tags[$name] ?? []; }
+        };
+    }
+}
+]==]
+
+    it("combines reflected parameters with docblock types", function()
+      local result = run_php(stubs .. [==[
+class BuilderFixture
+{
+    /** documented */
+    public function where($column, $operator = null, $value = null, $boolean = 'and') {}
+
+    /** no param tags */
+    public function update(array $values) {}
+
+    /** tags out of order, incomplete, unknown and malformed */
+    public function partial(int $limit, $untyped, string ...$values) {}
+}
+
+function signature(string $method, array $tags): array
+{
+    return laravel_nvim_method_signature(new ReflectionMethod(BuilderFixture::class, $method), new FactoryStub($tags));
+}
+
+echo json_encode([
+    'where' => signature('where', [
+        'param' => [
+            new ParamTagStub('column', '\Closure|string|array'),
+            new ParamTagStub('operator', 'mixed'),
+            new ParamTagStub('value', 'mixed'),
+            new ParamTagStub('boolean', 'string'),
+        ],
+        'return' => ['$this'],
+    ]),
+    'update' => signature('update', ['return' => ['int']]),
+    'partial' => signature('partial', [
+        'param' => [
+            new InvalidTagStub(),
+            new ParamTagStub('values', 'non-empty-string'),
+            new ParamTagStub('limit', null),
+            new ParamTagStub('removed', 'int'),
+        ],
+    ]),
+], JSON_THROW_ON_ERROR);
+]==])
+
+      assert.same({
+        where = {
+          {
+            "\\Closure|string|array $column",
+            "mixed $operator = null",
+            "mixed $value = null",
+            "string $boolean = 'and'",
+          },
+          "$this",
+        },
+        update = { { "array $values" }, "int" },
+        partial = { { "int $limit", "$untyped", "non-empty-string ...$values" }, vim.NIL },
+      }, result)
+    end)
+
+    it("uses reflection for methods without a doc comment", function()
+      local result = run_php(stubs .. [==[
+class UndocumentedFixture
+{
+    public function find(int $id, $columns = ['*']): bool {}
+}
+
+$method = new ReflectionMethod(UndocumentedFixture::class, 'find');
+
+echo json_encode([
+    'factory' => laravel_nvim_method_signature($method, new FactoryStub([])),
+    'noFactory' => laravel_nvim_method_signature($method, null),
+], JSON_THROW_ON_ERROR);
+]==])
+
+      local expected = { { "int $id", "$columns = []" }, "bool" }
+      assert.same({ factory = expected, noFactory = expected }, result)
+    end)
   end)
 end)

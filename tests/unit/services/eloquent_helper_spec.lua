@@ -76,4 +76,46 @@ describe("eloquent docblocks", function()
     assert_has_block(docblock, " * @method static \\Illuminate\\Database\\Eloquent\\Builder<User>|User exists()")
     assert_has_block(docblock, " * @method static User find($id, $columns = [])")
   end)
+
+  it("keeps variadic and by-reference markers on scope parameters", function()
+    local function param(name, type, overrides)
+      return vim.tbl_extend("force", {
+        name = name,
+        type = type,
+        hasDefault = false,
+        isVariadic = false,
+        isPassedByReference = false,
+      }, overrides or {})
+    end
+
+    local lines = eloquent_helper.build_eloquent_docblocks({
+      {
+        class = "App\\Models\\User",
+        scopes = {
+          {
+            name = "tagged",
+            method = "scopeTagged",
+            parameters = {
+              param("query", "mixed"),
+              param("match", "string", { hasDefault = true, default = "'any'" }),
+              param("count", "int", { isPassedByReference = true }),
+              param("tags", "string", { isVariadic = true }),
+            },
+          },
+          {
+            name = "collect",
+            method = "scopeCollect",
+            parameters = {
+              param("query", "mixed"),
+              param("refs", "array", { isVariadic = true, isPassedByReference = true }),
+            },
+          },
+        },
+      },
+    }, {})
+    local docblock = table.concat(lines, "\n")
+
+    assert_has_block(docblock, "tagged(string $match = 'any', int &$count, string ...$tags)")
+    assert_has_block(docblock, "collect(array &...$refs)")
+  end)
 end)

@@ -206,8 +206,9 @@ local function get_scope_block(model, scope, class_name)
   for i = 2, #scope.parameters do
     local p = scope.parameters[i]
     local part = (p.type or "")
-      .. (p.is_variadic and " ..." or " ")
-      .. (p.is_by_ref and "&" or "")
+      .. " "
+      .. (p.isPassedByReference and "&" or "")
+      .. (p.isVariadic and "..." or "")
       .. "$"
       .. p.name
       .. (p.default and (" = " .. p.default) or "")
